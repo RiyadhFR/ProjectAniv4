@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 4th Anniversary, Bae! — Dari KOYATT</title>
+
+  <!-- Font Google: Cormorant Garamond, Great Vibes, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN & Konfigurasi Warna Kustom -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: '#6d2c38',
+            burgundyDark: '#4f1d27',
+            dustyRose: '#b96f7b',
+            roseSoft: '#f2d9dc',
+            blush: '#fdf2f4',
+            cream: '#fcf8f5',
+            goldWarm: '#c29b5b',
+            goldSoft: '#f2e4c7',
+            ink: '#2f1f24',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Hubungkan File CSS Terpisah -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antialiased selection:bg-roseSoft selection:text-burgundyDark">
+
+  <!-- Canvas Konfeti Hati (Responsive Fullscreen) -->
+  <canvas
+    id="confetti-canvas"
+    class="fixed inset-0 pointer-events-none z-[70]"
+    aria-hidden="true"
+  ></canvas>
+
+  <!-- Layer Hati Melayang Dekoratif -->
+  <div
+    id="floating-layer"
+    class="fixed inset-0 pointer-events-none overflow-hidden z-0"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Notifikasi Toast (pengganti alert) -->
+  <div
+    id="toast-container"
+    class="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-[90] flex flex-col gap-2 pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- ==================== 1. GERBANG LOGIN AWAL ==================== -->
+  <div
+    id="login-screen"
+    class="relative z-20 min-h-screen flex items-center justify-center px-4 py-10"
+  >
+    <div class="glass-card reveal-up w-full max-w-md rounded-3xl p-7 sm:p-9 text-center">
+      <!-- Ikon Hati Segel Inline SVG -->
+      <div class="mx-auto w-16 h-16 rounded-full bg-roseSoft/75 border border-dustyRose/35 flex items-center justify-center mb-4 pulse-soft">
+        <svg class="w-8 h-8 text-burgundy" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </div>
+
+      <p class="font-script text-2xl sm:text-3xl text-dustyRose leading-none">
+        Ruang Rahasia Kita
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy mt-2">
+        4 Tahun Bersama
+      </h1>
+      <p class="text-xs sm:text-sm text-ink/70 mt-2 leading-relaxed">
+        Sebuah surat kecil dari <strong>KOYATT</strong> untuk orang paling spesial.
+        Masukkan panggilan sayangmu dan tanggal jadian kita untuk membuka.
+      </p>
+
+      <!-- Form Login -->
+      <form id="login-form" class="mt-6 space-y-4 text-left" novalidate>
+        <div>
+          <label for="nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-burgundy/85 mb-1.5">
+            Panggilan Sayang dari KOYATT
+          </label>
+          <input
+            id="nickname-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Ketik panggilan sayang..."
+            class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-dustyRose/35 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy transition"
+          />
+        </div>
+
+        <div>
+          <label for="date-input" class="block text-xs font-semibold uppercase tracking-wider text-burgundy/85 mb-1.5">
+            Tanggal Jadian Kita
+          </label>
+          <input
+            id="date-input"
+            type="date"
+            class="w-full px-4 py-3 rounded-2xl bg-white/90 border border-dustyRose/35 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy transition"
+          />
+        </div>
+
+        <!-- Pesan Error Validasi -->
+        <p
+          id="login-error"
+          class="hidden text-xs font-medium text-burgundyDark bg-roseSoft/75 border border-dustyRose/40 rounded-xl px-3.5 py-2.5 text-center"
+          role="alert"
+        ></p>
+
+        <button
+          type="submit"
+          class="hug-button w-full py-3.5 px-6 rounded-2xl text-blush text-sm font-semibold tracking-wide flex items-center justify-center gap-2"
+        >
+          <span>Buka Kejutan 4 Tahun</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Petunjuk Opsional -->
+      <div class="mt-5 pt-4 border-t border-dustyRose/20">
+        <button
+          id="hint-toggle-btn"
+          type="button"
+          class="text-xs font-medium text-dustyRose hover:text-burgundy underline underline-offset-4 transition"
+        >
+          Butuh sedikit petunjuk?
+        </button>
+        <p
+          id="hint-box"
+          class="hidden mt-2 text-xs text-ink/65 bg-cream/90 rounded-xl px-3 py-2 border border-goldWarm/30"
+        >
+          Panggilan: <strong>Bae</strong> • Tanggal jadian: <strong>25 Desember 2022</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HALAMAN UTAMA PERAYAAN ==================== -->
+  <div id="main-app" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Navbar Sticky -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-cream/85 border-b border-dustyRose/20">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <!-- Identitas Pasangan -->
+        <a href="#waktu" class="flex items-center gap-2.5 group shrink-0">
+          <span class="w-9 h-9 rounded-full bg-burgundy text-goldSoft flex items-center justify-center font-serif font-bold text-sm shadow-sm group-hover:scale-105 transition">
+            4th
+          </span>
+          <div class="leading-tight">
+            <p class="font-serif text-lg font-semibold text-burgundy">KOYATT &amp; Bae</p>
+            <p class="text-[10px] uppercase tracking-widest text-dustyRose font-medium">Sejak 25 Des 2022</p>
+          </div>
+        </a>
+
+        <!-- Menu Desktop -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-ink/75" aria-label="Navigasi utama">
+          <a href="#waktu" class="px-3.5 py-2 rounded-full hover:bg-roseSoft/60 hover:text-burgundy transition">Waktu</a>
+          <a href="#surat" class="px-3.5 py-2 rounded-full hover:bg-roseSoft/60 hover:text-burgundy transition">Surat</a>
+          <a href="#perjalanan" class="px-3.5 py-2 rounded-full hover:bg-roseSoft/60 hover:text-burgundy transition">4 Tahun</a>
+          <a href="#peluk" class="px-3.5 py-2 rounded-full hover:bg-roseSoft/60 hover:text-burgundy transition">Peluk</a>
+        </nav>
+
+        <!-- Tombol Kontrol Cepat -->
+        <div class="flex items-center gap-2">
+          <button
+            id="toggle-hearts-btn"
+            type="button"
+            class="px-3 py-2 rounded-full bg-white/85 hover:bg-roseSoft/60 border border-dustyRose/25 text-xs font-semibold text-burgundy transition inline-flex items-center gap-1.5"
+            aria-pressed="true"
+            title="Nyalakan atau matikan efek hati melayang"
+          >
+            <span aria-hidden="true">💗</span>
+            <span id="toggle-hearts-label" class="hidden sm:inline">Hati: On</span>
+          </button>
+
+          <button
+            id="lock-btn"
+            type="button"
+            class="px-3 py-2 rounded-full bg-white/85 hover:bg-roseSoft/60 border border-dustyRose/25 text-xs font-semibold text-ink/75 hover:text-burgundy transition inline-flex items-center gap-1.5"
+            title="Kunci kembali ke halaman login"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span class="hidden sm:inline">Kunci</span>
+          </button>
+
+          <!-- Tombol Hamburger Mobile -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="md:hidden p-2 rounded-full bg-white/85 border border-dustyRose/25 text-burgundy"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu Mobile Dropdown -->
+      <nav
+        id="mobile-nav"
+        class="hidden md:hidden px-4 pb-3 pt-1 flex flex-wrap gap-2 border-t border-dustyRose/15 bg-cream/95"
+        aria-label="Navigasi mobile"
+      >
+        <a href="#waktu" class="mobile-nav-link px-3.5 py-2 rounded-full bg-white border border-dustyRose/20 text-xs font-semibold text-burgundy">Waktu</a>
+        <a href="#surat" class="mobile-nav-link px-3.5 py-2 rounded-full bg-white border border-dustyRose/20 text-xs font-semibold text-burgundy">Surat</a>
+        <a href="#perjalanan" class="mobile-nav-link px-3.5 py-2 rounded-full bg-white border border-dustyRose/20 text-xs font-semibold text-burgundy">4 Tahun</a>
+        <a href="#peluk" class="mobile-nav-link px-3.5 py-2 rounded-full bg-white border border-dustyRose/20 text-xs font-semibold text-burgundy">Peluk</a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- ---------- SECTION 1: HERO & PENGHITUNG WAKTU LIVE ---------- -->
+      <section id="waktu" class="max-w-5xl mx-auto px-4 pt-12 pb-14 sm:pt-20 sm:pb-20 text-center">
+        <span
+          id="anniv-badge"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-goldSoft/65 border border-goldWarm/40 text-burgundy text-xs font-semibold tracking-wide mb-5"
+        >
+          <span>✨</span>
+          <span>25 Desember 2022 — 25 Desember 2026</span>
+        </span>
+
+        <p class="font-script text-3xl sm:text-4xl text-dustyRose">
+          Untuk kesayanganku, Bae
+        </p>
+        <h1 class="font-serif text-4xl sm:text-6xl font-semibold text-burgundy mt-2 leading-tight">
+          Selamat Anniversary ke-4
+        </h1>
+        <p class="text-sm sm:text-base text-ink/70 max-w-xl mx-auto mt-4 leading-relaxed">
+          Terima kasih sudah berjalan sejauh ini, bertahan di segala musim, dan selalu menjadi
+          tempat pulang paling tenang buat <strong>KOYATT</strong>.
+        </p>
+
+        <!-- Banner Spesial Tepat Tanggal 25 Desember -->
+        <div
+          id="anniv-day-banner"
+          class="hidden mt-5 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-burgundy text-goldSoft text-xs sm:text-sm font-semibold shadow-lg shadow-burgundy/20"
+        >
+          <span>🎉</span>
+          <span>Hari ini tepat hari jadi kita! Happy Anniversary, Bae!</span>
+        </div>
+
+        <!-- Penghitung Waktu Live (WIB) -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4 max-w-3xl mx-auto mt-9">
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-years" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">0</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Tahun</p>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-months" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">0</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Bulan</p>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-days" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">0</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Hari</p>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-hours" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">00</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Jam</p>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-minutes" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">00</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Menit</p>
+          </div>
+          <div class="glass-card rounded-2xl py-4 px-2">
+            <p id="cnt-seconds" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">00</p>
+            <p class="text-[10px] sm:text-xs uppercase tracking-widest text-dustyRose font-semibold mt-1">Detik</p>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-ink/50 mt-3">
+          Dihitung secara langsung sejak 25 Desember 2022 pukul 00:00 WIB
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#surat"
+            class="hug-button px-7 py-3 rounded-full text-blush text-sm font-semibold inline-flex items-center gap-2"
+          >
+            <span>Buka Surat dari KOYATT</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </a>
+          <a
+            href="#perjalanan"
+            class="px-7 py-3 rounded-full bg-white/85 hover:bg-roseSoft/55 border border-dustyRose/35 text-burgundy text-sm font-semibold transition"
+          >
+            Lihat Kartu 4 Tahun
+          </a>
+        </div>
+      </section>
+
+      <!-- Garis Ornamen Halus -->
+      <div class="max-w-3xl mx-auto px-4">
+        <div class="h-px bg-gradient-to-r from-transparent via-dustyRose/35 to-transparent"></div>
+      </div>
+
+      <!-- ---------- SECTION 2: AMPLOP & SURAT CINTA INTERAKTIF ---------- -->
+      <section id="surat" class="max-w-4xl mx-auto px-4 py-14 sm:py-20">
+        <div class="text-center mb-10">
+          <p class="font-script text-2xl sm:text-3xl text-dustyRose">Ditulis dengan Tulus</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy mt-1">
+            Surat Cinta dari KOYATT
+          </h2>
+          <p class="text-sm text-ink/65 mt-2">
+            Ketuk amplop bersegel di bawah ini untuk membaca pesan spesial untuk Bae.
+          </p>
+        </div>
+
+        <!-- Amplop Bersegel -->
+        <div id="envelope-stage" class="flex flex-col items-center">
+          <div
+            id="envelope-box"
+            class="envelope-shell"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-label="Amplop surat cinta dari KOYATT untuk Bae. Ketuk untuk membuka."
+          >
+            <div class="envelope-pocket-left"></div>
+            <div class="envelope-pocket-right"></div>
+            <div class="envelope-pocket-bottom"></div>
+            <div class="envelope-flap"></div>
+
+            <!-- Segel Lilin -->
+            <div class="wax-seal">
+              <span class="font-script text-xl leading-none">K &amp; B</span>
+              <span class="text-[8px] uppercase tracking-widest mt-0.5 opacity-90">Koyatt</span>
+            </div>
+          </div>
+
+          <p id="envelope-hint" class="text-xs text-dustyRose font-medium mt-4">
+            Ketuk segel lilin untuk membuka surat ✨
+          </p>
+        </div>
+
+        <!-- Isi Surat Terbuka -->
+        <article
+          id="letter-card"
+          class="hidden letter-paper reveal-up rounded-3xl p-6 sm:p-11 mt-8 max-w-2xl mx-auto"
+        >
+          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-goldWarm/30">
+            <span class="text-xs uppercase tracking-widest font-semibold text-dustyRose">
+              25 Desember 2026 • Anniversary ke-4
+            </span>
+            <span class="font-script text-xl text-burgundy">Untuk Bae</span>
+          </div>
+
+          <div
+            id="letter-content"
+            class="text-sm sm:text-base text-ink/85 leading-[2.15rem] whitespace-pre-line font-normal"
+          ></div>
+
+          <div class="mt-8 pt-5 border-t border-goldWarm/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-xs text-ink/55">Dengan seluruh rasa sayang,</p>
+              <p class="font-script text-3xl text-burgundy leading-tight mt-0.5">KOYATT</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="edit-letter-btn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-cream hover:bg-roseSoft/60 border border-dustyRose/30 text-xs font-semibold text-burgundy transition"
+              >
+                Edit Surat
+              </button>
+              <button
+                id="copy-letter-btn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-cream hover:bg-goldSoft/60 border border-goldWarm/40 text-xs font-semibold text-burgundy transition"
+              >
+                Salin Surat
+              </button>
+              <button
+                id="close-letter-btn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-burgundy hover:bg-burgundyDark text-blush text-xs font-semibold transition"
+              >
+                Tutup Amplop
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Garis Ornamen Halus -->
+      <div class="max-w-3xl mx-auto px-4">
+        <div class="h-px bg-gradient-to-r from-transparent via-dustyRose/35 to-transparent"></div>
+      </div>
+
+      <!-- ---------- SECTION 3: KARTU FLIP PERJALANAN 4 TAHUN ---------- -->
+      <section id="perjalanan" class="max-w-5xl mx-auto px-4 py-14 sm:py-20">
+        <div class="text-center mb-10">
+          <p class="font-script text-2xl sm:text-3xl text-dustyRose">Jejak Langkah Kita</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy mt-1">
+            Kartu Ucapan 4 Tahun
+          </h2>
+          <p class="text-sm text-ink/65 mt-2 max-w-lg mx-auto">
+            Ketuk setiap kartu untuk membaliknya dan membaca cerita perjalanan kita dari tahun
+            pertama hingga tahun keempat. Kamu juga bisa mengubah teksnya sesuka hati.
+          </p>
+        </div>
+
+        <!-- Grid 4 Kartu Flip (dirender dinamis lewat JavaScript) -->
+        <div id="timeline-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </section>
+
+      <!-- Garis Ornamen Halus -->
+      <div class="max-w-3xl mx-auto px-4">
+        <div class="h-px bg-gradient-to-r from-transparent via-dustyRose/35 to-transparent"></div>
+      </div>
+
+      <!-- ---------- SECTION 4: TOMBOL PELUK VIRTUAL ---------- -->
+      <section id="peluk" class="max-w-3xl mx-auto px-4 py-14 sm:py-20 text-center">
+        <div class="glass-card rounded-3xl p-8 sm:p-12">
+          <p class="font-script text-2xl sm:text-3xl text-dustyRose">Pengiriman Khusus</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-burgundy mt-1">
+            Butuh Pelukan dari KOYATT?
+          </h2>
+          <p class="text-sm text-ink/70 mt-2 max-w-md mx-auto">
+            Kapan pun Bae merasa capek, kangen, atau sekadar butuh pengingat seberapa berharganya
+            dirimu—tekan tombol di bawah ini.
+          </p>
+
+          <button
+            id="hug-btn"
+            type="button"
+            class="hug-button mt-7 px-9 py-4 rounded-full text-blush text-sm sm:text-base font-semibold inline-flex items-center gap-2.5"
+          >
+            <span class="text-xl" aria-hidden="true">🤗</span>
+            <span>Kirim Peluk Virtual</span>
+          </button>
+
+          <div class="mt-6 flex flex-col items-center gap-2">
+            <p class="text-xs font-semibold uppercase tracking-widest text-dustyRose">
+              Total Pelukan Terkirim: <span id="hug-count" class="text-burgundy text-sm font-bold">0</span>
+            </p>
+            <p
+              id="hug-random-msg"
+              class="min-h-[1.75rem] text-sm font-serif italic text-burgundy max-w-md px-3 transition-opacity duration-300"
+            ></p>
+          </div>
+
+          <button
+            id="reset-hug-btn"
+            type="button"
+            class="mt-5 text-[11px] text-ink/45 hover:text-burgundy underline underline-offset-4 transition"
+          >
+            Reset penghitung pelukan
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-dustyRose/20 bg-cream/70 py-8 px-4 text-center">
+      <p class="font-script text-2xl text-burgundy">KOYATT &amp; Bae</p>
+      <p class="text-xs text-ink/65 mt-1">
+        Dibuat dengan sepenuh hati oleh <strong>KOYATT</strong> untuk <strong>Bae</strong>
+      </p>
+      <p class="text-[11px] text-dustyRose font-medium mt-1">
+        25 Desember 2022 — Selamanya ♥
+      </p>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL EDIT SURAT ==================== -->
+  <div
+    id="letter-modal"
+    class="hidden fixed inset-0 z-[80] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="letter-modal-title"
+  >
+    <div class="bg-cream rounded-3xl border border-dustyRose/30 shadow-2xl w-full max-w-xl p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 id="letter-modal-title" class="font-serif text-2xl font-semibold text-burgundy">
+          Edit Surat untuk Bae
+        </h3>
+        <button
+          id="letter-modal-close"
+          type="button"
+          class="w-9 h-9 rounded-full hover:bg-roseSoft/60 flex items-center justify-center text-ink/70"
+          aria-label="Tutup editor surat"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="letter-form" class="space-y-4">
+        <textarea
+          id="letter-textarea"
+          rows="10"
+          class="soft-scroll w-full rounded-2xl border border-dustyRose/35 bg-white p-4 text-sm text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-burgundy/30"
+          placeholder="Tulis pesan cinta untuk Bae..."
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="letter-reset-btn"
+            type="button"
+            class="px-4 py-2 rounded-full border border-dustyRose/30 text-xs font-semibold text-dustyRose hover:bg-roseSoft/50 transition"
+          >
+            Kembalikan Surat Asli
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="letter-cancel-btn"
+              type="button"
+              class="px-4 py-2 rounded-full border border-dustyRose/30 text-xs font-semibold text-ink/75 hover:bg-roseSoft/40 transition"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-full bg-burgundy hover:bg-burgundyDark text-blush text-xs font-semibold transition"
+            >
+              Simpan Surat
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT KARTU 4 TAHUN ==================== -->
+  <div
+    id="timeline-modal"
+    class="hidden fixed inset-0 z-[80] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="timeline-modal-heading"
+  >
+    <div class="bg-cream rounded-3xl border border-dustyRose/30 shadow-2xl w-full max-w-lg p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 id="timeline-modal-heading" class="font-serif text-2xl font-semibold text-burgundy">
+          Edit Kartu Tahun
+        </h3>
+        <button
+          id="timeline-modal-close"
+          type="button"
+          class="w-9 h-9 rounded-full hover:bg-roseSoft/60 flex items-center justify-center text-ink/70"
+          aria-label="Tutup editor kartu"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="timeline-form" class="space-y-3.5">
+        <div>
+          <label for="tl-period-input" class="block text-xs font-semibold text-burgundy mb-1">Label Periode</label>
+          <input
+            id="tl-period-input"
+            type="text"
+            maxlength="40"
+            class="w-full rounded-xl border border-dustyRose/35 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30"
+          />
+        </div>
+        <div>
+          <label for="tl-title-input" class="block text-xs font-semibold text-burgundy mb-1">Judul Kartu</label>
+          <input
+            id="tl-title-input"
+            type="text"
+            maxlength="60"
+            class="w-full rounded-xl border border-dustyRose/35 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30"
+          />
+        </div>
+        <div>
+          <label for="tl-front-input" class="block text-xs font-semibold text-burgundy mb-1">Ringkasan Depan</label>
+          <textarea
+            id="tl-front-input"
+            rows="2"
+            maxlength="160"
+            class="w-full rounded-xl border border-dustyRose/35 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30"
+          ></textarea>
+        </div>
+        <div>
+          <label for="tl-back-input" class="block text-xs font-semibold text-burgundy mb-1">Pesan di Balik Kartu</label>
+          <textarea
+            id="tl-back-input"
+            rows="4"
+            class="soft-scroll w-full rounded-xl border border-dustyRose/35 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="timeline-cancel-btn"
+            type="button"
+            class="px-4 py-2 rounded-full border border-dustyRose/30 text-xs font-semibold text-ink/75 hover:bg-roseSoft/40 transition"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-full bg-burgundy hover:bg-burgundyDark text-blush text-xs font-semibold transition"
+          >
+            Simpan Kartu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI KUSTOM ==================== -->
+  <div
+    id="confirm-modal"
+    class="hidden fixed inset-0 z-[85] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-title"
+  >
+    <div class="bg-cream rounded-3xl border border-dustyRose/30 shadow-2xl w-full max-w-sm p-6 text-center">
+      <h3 id="confirm-title" class="font-serif text-2xl font-semibold text-burgundy">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm text-ink/75 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button
+          id="confirm-cancel-btn"
+          type="button"
+          class="px-5 py-2 rounded-full border border-dustyRose/35 text-xs font-semibold text-ink/75 hover:bg-roseSoft/45 transition"
+        >
+          Batal
+        </button>
+        <button
+          id="confirm-ok-btn"
+          type="button"
+          class="px-5 py-2 rounded-full bg-burgundy hover:bg-burgundyDark text-blush text-xs font-semibold transition"
+        >
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hubungkan File JavaScript Terpisah -->
+  <script src="script.js"></script>
+</body>
+</html>
